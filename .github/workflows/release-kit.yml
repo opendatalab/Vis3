@@ -14,14 +14,20 @@ on:
     branches:
       - main
 
+permissions:
+  contents: write
+  issues: write
+  pull-requests: write
+  id-token: write
+
 jobs:
   prepare-vis3-kit:
-    if: ${{ github.event.workflow_run.conclusion == 'success' }}
+    if: ${{ github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success' }}
     runs-on: ubuntu-latest
     outputs:
       NEXT_VERSION: ${{ steps.dry-run.outputs.NEXT_VERSION }}
     steps:
-      - uses: actions/checkout@v3
+      - uses: actions/checkout@v4
         with:
           submodules: recursive
 
@@ -29,22 +35,24 @@ jobs:
         with:
           node-version: 22
 
+      - name: Upgrade npm for Trusted Publishing
+        run: npm i -g npm@11
+
       - name: Vis3-kit Semantic Release dry-run
         id: dry-run
         run: |
-          npm i -g semantic-release@24.2.8 @semantic-release/exec@7 @semantic-release/commit-analyzer@13 @semantic-release/git@10 @semantic-release/npm@12
+          npm i -g semantic-release@25.0.5 @semantic-release/exec@7 @semantic-release/commit-analyzer@13 @semantic-release/git@10 @semantic-release/npm@13
           cd web/packages/vis3-kit
           semantic-release --dry-run --yes
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
 
   release-vis3-kit:
     needs: prepare-vis3-kit
     if: ${{ needs.prepare-vis3-kit.outputs.NEXT_VERSION != '' && (github.ref_name == 'main' || github.ref_name == 'alpha') }}
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v3
+      - uses: actions/checkout@v4
         with:
           submodules: recursive
 
@@ -76,7 +84,7 @@ jobs:
         run: |
           echo "STORE_PATH=$(pnpm store path)" >> $GITHUB_OUTPUT
 
-      - uses: actions/cache@v3
+      - uses: actions/cache@v4
         name: Setup pnpm cache
         with:
           path: ${{ steps.pnpm-cache.outputs.STORE_PATH }}
@@ -88,6 +96,10 @@ jobs:
         run: |
           cd web/app
           pnpm install --frozen-lockfile
+
+      - name: Upgrade npm for Trusted Publishing
+        run: npm i -g npm@11
+
       - name: Release vis3-kit
         run: |
           cd web/packages/vis3-kit
@@ -96,4 +108,3 @@ jobs:
           pnpm run release
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          NPM_TOKEN: ${{ secrets.NPM_TOKEN }} 
