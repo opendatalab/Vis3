@@ -48,6 +48,7 @@
     "@semantic-release/exec": "^7.1.0",
     "@semantic-release/git": "^10.0.1",
     "@semantic-release/gitlab": "^13.2.5",
+    "@semantic-release/npm": "^13.2.0",
     "@semantic-release/release-notes-generator": "^14.0.3",
     "@types/react": "^18.3.1",
     "@types/react-dom": "^18.3.1",
@@ -57,7 +58,7 @@
     "i18next-browser-languagedetector": "^8.0.2",
     "react-i18next": "15.2.0",
     "rollup-plugin-peer-deps-external": "^2.2.4",
-    "semantic-release": "^24.2.5",
+    "semantic-release": "^25.0.5",
     "ts-node": "^10.9.2",
     "typescript": "^5.8.3",
     "vite": "^6.3.5",
@@ -74,6 +75,7 @@
   "license": "Apache-2.0",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/opendatalab/vis3.git"
+    "url": "git+https://github.com/opendatalab/Vis3.git",
+    "directory": "web/packages/vis3-kit"
   }
 }
